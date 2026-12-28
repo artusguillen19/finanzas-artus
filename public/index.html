@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Finanzas Artus</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#121212">
+    <link rel="apple-touch-icon" href="icon-192.png">
+</head>
+<body>
+    <div class="app-container">
+        <header>
+            <h1>Finanzas Artus</h1>
+        </header>
+
+        <main>
+            <form id="transaction-form">
+                <div class="form-group">
+                    <label for="nombre">Concepto</label>
+                    <input type="text" id="nombre" name="nombre" placeholder="Ej. Renta, Comida..." required>
+                </div>
+
+                <div class="form-group row">
+                    <div class="col">
+                        <label for="cantidadReal">Monto (USD)</label>
+                        <input type="number" id="cantidadReal" name="cantidadReal" step="0.01" inputmode="decimal" placeholder="0.00" required>
+                    </div>
+                    <div class="col">
+                        <label for="presupuesto">Presupuesto (Opcional)</label>
+                        <input type="number" id="presupuesto" name="presupuesto" step="0.01" inputmode="decimal" placeholder="0.00">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Tipo de Operación</label>
+                    <div class="button-group" id="tipo-operacion-group">
+                        <button type="button" class="type-btn" data-value="Ingresos">Ingresos</button>
+                        <button type="button" class="type-btn" data-value="Gastos Variables">Variables</button>
+                        <button type="button" class="type-btn" data-value="Gastos Fijos">Fijos</button>
+                        <button type="button" class="type-btn" data-value="Ahorros">Ahorros</button>
+                        <input type="hidden" id="tipoOperacion" name="tipoOperacion" required>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="mesId">Mes</label>
+                    <select id="mesId" name="mesId" required>
+                        <option value="">Cargando meses...</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="categoriaId">Categoría</label>
+                    <select id="categoriaId" name="categoriaId" required>
+                        <option value="">Cargando categorías...</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="fecha">Fecha</label>
+                    <input type="date" id="fecha" name="fecha" required>
+                </div>
+
+                <button type="submit" id="submit-btn" class="main-btn">Registrar Transacción</button>
+            </form>
+
+            <div id="feedback" class="hidden">
+                <div class="feedback-content">
+                    <div id="feedback-icon"></div>
+                    <p id="feedback-message"></p>
+                    <button id="reset-btn" class="secondary-btn">Registrar otro</button>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="app.js"></script>
+    <script>
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('/sw.js');
+            });
+        }
+    </script>
+</body>
+</html>
