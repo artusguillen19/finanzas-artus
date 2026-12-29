@@ -232,10 +232,17 @@
                 <TextView
                     android:id="@+id/text_today_badge"
                     android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="Hoy"
-                    android:textColor="#99FFFFFF"
-                    android:textSize="12sp" />
+                    android:layout_height="34dp"
+                    android:background="@drawable/bg_glass_chip"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:gravity="center"
+                    android:paddingStart="12dp"
+                    android:paddingEnd="12dp"
+                    android:text="Hoy ▾"
+                    android:textColor="#E6FFFFFF"
+                    android:textSize="12sp"
+                    android:textStyle="bold" />
             </LinearLayout>
 
             <!-- Essential row: Concepto + Monto -->
@@ -351,8 +358,10 @@
                     android:layout_marginStart="5dp"
                     android:layout_weight="1"
                     android:background="@drawable/bg_glass_input"
+                    android:clickable="true"
+                    android:focusable="false"
                     android:hint="YYYY-MM-DD"
-                    android:inputType="date"
+                    android:inputType="none"
                     android:paddingStart="10dp"
                     android:paddingEnd="10dp"
                     android:singleLine="true"

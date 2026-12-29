@@ -1,5 +1,6 @@
 package com.artus.finanzas
 
+import android.app.DatePickerDialog
 import android.content.Context
 import android.content.Intent
 import android.os.Build
@@ -45,6 +46,7 @@ class QuickAddActivity : AppCompatActivity() {
     )
 
     private var selectedTipo: String = "Gastos Variables"
+    private var selectedCalendar: Calendar = Calendar.getInstance()
     private var months: List<OptionItem> = emptyList()
     private var categories: List<OptionItem> = emptyList()
 
@@ -54,6 +56,7 @@ class QuickAddActivity : AppCompatActivity() {
     private lateinit var stageDone: LinearLayout
 
     private lateinit var chipTipoLabel: TextView
+    private lateinit var todayBadge: TextView
     private lateinit var nombreInput: EditText
     private lateinit var montoInput: EditText
     private lateinit var presupuestoInput: EditText
@@ -128,11 +131,11 @@ class QuickAddActivity : AppCompatActivity() {
             morphToMenu()
         }
 
-        // Default date = today (local)
-        val today = SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Calendar.getInstance().time)
-        fechaInput.setText(today)
-        findViewById<TextView>(R.id.text_today_badge).text =
-            SimpleDateFormat("d MMM", Locale("es", "ES")).format(Calendar.getInstance().time)
+        // Default date = today (local) + tappable DatePickerDialog
+        todayBadge = findViewById(R.id.text_today_badge)
+        updateDateDisplay()
+        todayBadge.setOnClickListener { openDatePicker() }
+        fechaInput.setOnClickListener { openDatePicker() }
 
         btnToggleMore.setOnClickListener {
             val showing = sectionMore.visibility == View.VISIBLE
@@ -283,6 +286,40 @@ class QuickAddActivity : AppCompatActivity() {
     private fun hideKeyboard() {
         val imm = getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager
         currentFocus?.let { imm.hideSoftInputFromWindow(it.windowToken, 0) }
+    }
+
+    private fun updateDateDisplay() {
+        val iso = SimpleDateFormat("yyyy-MM-dd", Locale.US).format(selectedCalendar.time)
+        val short = SimpleDateFormat("d MMM", Locale("es", "ES")).format(selectedCalendar.time)
+        fechaInput.setText(iso)
+        todayBadge.text = "$short ▾"
+    }
+
+    private fun openDatePicker() {
+        hideKeyboard()
+        val year = selectedCalendar.get(Calendar.YEAR)
+        val month = selectedCalendar.get(Calendar.MONTH)
+        val day = selectedCalendar.get(Calendar.DAY_OF_MONTH)
+
+        DatePickerDialog(
+            this,
+            android.R.style.Theme_DeviceDefault_Dialog_Alert,
+            { _, y, m, d ->
+                selectedCalendar.set(Calendar.YEAR, y)
+                selectedCalendar.set(Calendar.MONTH, m)
+                selectedCalendar.set(Calendar.DAY_OF_MONTH, d)
+                updateDateDisplay()
+                // Also sync the Month dropdown to match the picked date
+                val pickedMonthName = spanishMonths[m]
+                val matchIdx = months.indexOfFirst {
+                    it.name.trim().lowercase(Locale.ROOT).contains(pickedMonthName)
+                }
+                if (matchIdx >= 0) mesSpinner.setSelection(matchIdx)
+            },
+            year,
+            month,
+            day
+        ).show()
     }
 
     private fun bindOptions() {
