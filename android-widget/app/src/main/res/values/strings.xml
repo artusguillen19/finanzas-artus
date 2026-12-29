@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Finanzas Artus</string>
+    <string name="widget_label">Finanzas Artus</string>
+    <string name="widget_description">Registra gastos, ingresos y ahorros en Notion con 1 toque</string>
+</resources>
