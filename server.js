@@ -1,11 +1,17 @@
 require('dotenv').config();
+const path = require('path');
 const express = require('express');
 const fetch = require('node-fetch');
 
 const app = express();
+const publicDir = path.join(__dirname, 'public');
 
 app.use(express.json());
-app.use(express.static('public'));
+app.use(express.static(publicDir));
+
+app.get('/', (req, res) => {
+  res.sendFile(path.join(publicDir, 'index.html'));
+});
 
 const NOTION_TOKEN = process.env.NOTION_TOKEN;
 const DATABASE_ID = process.env.NOTION_DATABASE_ID;
