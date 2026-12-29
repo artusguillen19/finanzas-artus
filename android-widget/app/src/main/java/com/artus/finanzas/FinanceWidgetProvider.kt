@@ -33,23 +33,6 @@ class FinanceWidgetProvider : AppWidgetProvider() {
             }
         }
 
-        private fun buildQuickAddIntent(
-            context: Context,
-            tipo: String,
-            requestCode: Int
-        ): PendingIntent {
-            val intent = Intent(context, QuickAddActivity::class.java).apply {
-                putExtra(EXTRA_TIPO, tipo)
-                flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
-            }
-            return PendingIntent.getActivity(
-                context,
-                requestCode,
-                intent,
-                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-            )
-        }
-
         private fun updateWidget(
             context: Context,
             appWidgetManager: AppWidgetManager,
@@ -57,33 +40,17 @@ class FinanceWidgetProvider : AppWidgetProvider() {
         ) {
             val views = RemoteViews(context.packageName, R.layout.widget_finanzas)
 
-            views.setOnClickPendingIntent(
-                R.id.btn_widget_variable,
-                buildQuickAddIntent(context, "Gastos Variables", 101)
-            )
-            views.setOnClickPendingIntent(
-                R.id.btn_widget_fijo,
-                buildQuickAddIntent(context, "Gastos Fijos", 102)
-            )
-            views.setOnClickPendingIntent(
-                R.id.btn_widget_ingreso,
-                buildQuickAddIntent(context, "Ingresos", 103)
-            )
-            views.setOnClickPendingIntent(
-                R.id.btn_widget_ahorro,
-                buildQuickAddIntent(context, "Ahorros", 104)
-            )
-
-            // Tapping the widget title opens settings/sync
-            val settingsIntent = Intent(context, MainActivity::class.java)
-            val settingsPending = PendingIntent.getActivity(
+            val intent = Intent(context, QuickAddActivity::class.java).apply {
+                flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
+            }
+            val pending = PendingIntent.getActivity(
                 context,
-                200,
-                settingsIntent,
+                100,
+                intent,
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
             )
-            views.setOnClickPendingIntent(R.id.widget_title, settingsPending)
 
+            views.setOnClickPendingIntent(R.id.widget_pill, pending)
             appWidgetManager.updateAppWidget(appWidgetId, views)
         }
     }

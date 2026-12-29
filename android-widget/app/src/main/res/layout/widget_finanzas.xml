@@ -1,90 +1,36 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget_root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@drawable/bg_widget"
-    android:orientation="vertical"
-    android:padding="10dp">
-
-    <TextView
-        android:id="@+id/widget_title"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:gravity="start"
-        android:paddingStart="4dp"
-        android:paddingBottom="6dp"
-        android:text="Finanzas Artus"
-        android:textColor="#3498DB"
-        android:textSize="12sp"
-        android:textStyle="bold" />
+    android:padding="2dp">
 
     <LinearLayout
+        android:id="@+id/widget_pill"
         android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_weight="1"
+        android:layout_height="match_parent"
+        android:background="@drawable/bg_glass_pill"
+        android:gravity="center_vertical"
         android:orientation="horizontal"
-        android:weightSum="4">
+        android:paddingStart="18dp"
+        android:paddingEnd="20dp">
+
+        <ImageView
+            android:layout_width="24dp"
+            android:layout_height="24dp"
+            android:contentDescription="Finanzas"
+            android:src="@drawable/ic_layers_finanzas" />
 
         <TextView
-            android:id="@+id/btn_widget_variable"
             android:layout_width="0dp"
-            android:layout_height="match_parent"
-            android:layout_marginEnd="4dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="12dp"
             android:layout_weight="1"
-            android:background="@drawable/bg_widget_btn"
-            android:gravity="center"
-            android:minHeight="44dp"
-            android:padding="4dp"
-            android:text="+ Var"
-            android:textColor="#FFFFFF"
-            android:textSize="12sp"
-            android:textStyle="bold" />
-
-        <TextView
-            android:id="@+id/btn_widget_fijo"
-            android:layout_width="0dp"
-            android:layout_height="match_parent"
-            android:layout_marginStart="2dp"
-            android:layout_marginEnd="2dp"
-            android:layout_weight="1"
-            android:background="@drawable/bg_widget_btn"
-            android:gravity="center"
-            android:minHeight="44dp"
-            android:padding="4dp"
-            android:text="+ Fijo"
-            android:textColor="#FFFFFF"
-            android:textSize="12sp"
-            android:textStyle="bold" />
-
-        <TextView
-            android:id="@+id/btn_widget_ingreso"
-            android:layout_width="0dp"
-            android:layout_height="match_parent"
-            android:layout_marginStart="2dp"
-            android:layout_marginEnd="2dp"
-            android:layout_weight="1"
-            android:background="@drawable/bg_widget_btn"
-            android:gravity="center"
-            android:minHeight="44dp"
-            android:padding="4dp"
-            android:text="+ Ingr"
-            android:textColor="#2ECC71"
-            android:textSize="12sp"
-            android:textStyle="bold" />
-
-        <TextView
-            android:id="@+id/btn_widget_ahorro"
-            android:layout_width="0dp"
-            android:layout_height="match_parent"
-            android:layout_marginStart="4dp"
-            android:layout_weight="1"
-            android:background="@drawable/bg_widget_btn"
-            android:gravity="center"
-            android:minHeight="44dp"
-            android:padding="4dp"
-            android:text="+ Ahor"
-            android:textColor="#5DB8EB"
-            android:textSize="12sp"
+            android:ellipsize="end"
+            android:singleLine="true"
+            android:text="Finanzas"
+            android:textColor="#F5FFFFFF"
+            android:textSize="15sp"
             android:textStyle="bold" />
     </LinearLayout>
-</LinearLayout>
+</FrameLayout>

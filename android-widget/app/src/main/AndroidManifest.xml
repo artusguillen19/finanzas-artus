@@ -29,7 +29,7 @@
             android:launchMode="singleTask"
             android:taskAffinity=""
             android:theme="@style/Theme.FinanzasArtus.Dialog"
-            android:windowSoftInputMode="adjustResize|stateVisible" />
+            android:windowSoftInputMode="adjustResize|stateHidden" />
 
         <receiver
             android:name=".FinanceWidgetProvider"
