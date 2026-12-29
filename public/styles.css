@@ -36,8 +36,84 @@ body {
 }
 
 header {
+    position: relative;
     text-align: center;
     margin-bottom: 30px;
+}
+
+.lock-btn {
+    position: absolute;
+    top: 50%;
+    right: 0;
+    transform: translateY(-50%);
+    background: var(--card-bg);
+    border: 1px solid #333;
+    border-radius: 10px;
+    padding: 6px 10px;
+    font-size: 1rem;
+    cursor: pointer;
+    color: var(--text-dim);
+}
+
+.pin-overlay {
+    position: fixed;
+    inset: 0;
+    background-color: var(--bg-color);
+    z-index: 200;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+}
+
+.pin-card {
+    background-color: var(--card-bg);
+    border: 1px solid #333;
+    border-radius: 20px;
+    padding: 36px 24px;
+    width: 100%;
+    max-width: 360px;
+    text-align: center;
+}
+
+.pin-emoji {
+    font-size: 2.5rem;
+    margin-bottom: 10px;
+}
+
+.pin-card h2 {
+    margin: 0 0 6px;
+    color: var(--accent);
+    font-size: 1.4rem;
+}
+
+.pin-card p {
+    margin: 0 0 20px;
+    color: var(--text-dim);
+    font-size: 0.95rem;
+}
+
+.pin-card input[type="password"] {
+    width: 100%;
+    padding: 16px;
+    background-color: var(--input-bg);
+    border: 1px solid #333;
+    border-radius: var(--border-radius);
+    color: var(--text-color);
+    font-size: 1.4rem;
+    text-align: center;
+    letter-spacing: 0.35em;
+    outline: none;
+}
+
+.pin-card input[type="password"]:focus {
+    border-color: var(--accent);
+}
+
+.pin-error {
+    color: var(--error) !important;
+    font-size: 0.9rem !important;
+    margin: 12px 0 0 !important;
 }
 
 h1 {

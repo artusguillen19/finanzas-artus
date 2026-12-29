@@ -1,4 +1,5 @@
 require('dotenv').config();
+const crypto = require('crypto');
 const path = require('path');
 const express = require('express');
 const fetch = require('node-fetch');
@@ -17,7 +18,26 @@ const NOTION_TOKEN = process.env.NOTION_TOKEN;
 const DATABASE_ID = process.env.NOTION_DATABASE_ID;
 const MONTHS_DB_ID = process.env.NOTION_MONTHS_DB_ID;
 const CATEGORIES_DB_ID = process.env.NOTION_CATEGORIES_DB_ID;
+const APP_PIN = (process.env.APP_PIN || '').trim();
 const PORT = process.env.PORT || 3000;
+
+function isValidPin(provided) {
+  if (!APP_PIN) return true;
+  if (typeof provided !== 'string') return false;
+  const a = Buffer.from(provided);
+  const b = Buffer.from(APP_PIN);
+  if (a.length !== b.length) return false;
+  return crypto.timingSafeEqual(a, b);
+}
+
+function requirePin(req, res, next) {
+  if (!APP_PIN) return next();
+  const provided = (req.headers['x-app-pin'] || '').toString().trim();
+  if (!isValidPin(provided)) {
+    return res.status(401).json({ error: 'PIN incorrecto o requerido', pinRequired: true });
+  }
+  next();
+}
 
 const NOTION_HEADERS = {
   'Authorization': `Bearer ${NOTION_TOKEN}`,
@@ -142,6 +162,7 @@ app.get('/api/health', async (req, res) => {
     message: allOk
       ? 'Connection to all Notion databases successful'
       : 'One or more Notion databases could not be accessed',
+    pinEnabled: !!APP_PIN,
     vars,
     databases: {
       main: mainDb,
@@ -151,8 +172,22 @@ app.get('/api/health', async (req, res) => {
   });
 });
 
+// 1b. Auth endpoints (optional APP_PIN protection)
+app.get('/api/auth/status', (req, res) => {
+  res.json({ required: !!APP_PIN });
+});
+
+app.post('/api/auth/verify', (req, res) => {
+  if (!APP_PIN) return res.json({ ok: true, required: false });
+  const provided = (req.body?.pin || req.headers['x-app-pin'] || '').toString().trim();
+  if (!isValidPin(provided)) {
+    return res.status(401).json({ ok: false, error: 'PIN incorrecto' });
+  }
+  res.json({ ok: true, required: true });
+});
+
 // 2. GET /api/options
-app.get('/api/options', async (req, res) => {
+app.get('/api/options', requirePin, async (req, res) => {
   if (!NOTION_TOKEN || !MONTHS_DB_ID || !CATEGORIES_DB_ID) {
     return res.status(500).json({ error: 'Missing Notion configuration for options' });
   }
@@ -178,7 +213,7 @@ app.get('/api/options', async (req, res) => {
 });
 
 // 3. POST /api/transactions
-app.post('/api/transactions', async (req, res) => {
+app.post('/api/transactions', requirePin, async (req, res) => {
   const { nombre, presupuesto, cantidadReal, tipoOperacion, mesId, categoriaId, fecha } = req.body;
 
   const parsedAmount = parseFloat(cantidadReal);

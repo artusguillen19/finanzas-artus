@@ -10,6 +10,17 @@ document.addEventListener('DOMContentLoaded', () => {
     const feedbackMsg = document.getElementById('feedback-message');
     const feedbackIcon = document.getElementById('feedback-icon');
     const resetBtn = document.getElementById('reset-btn');
+    const lockBtn = document.getElementById('lock-btn');
+
+    const pinScreen = document.getElementById('pin-screen');
+    const pinForm = document.getElementById('pin-form');
+    const pinInput = document.getElementById('pin-input');
+    const pinError = document.getElementById('pin-error');
+    const pinSubmitBtn = document.getElementById('pin-submit-btn');
+
+    const PIN_STORAGE_KEY = 'finanzas_artus_pin';
+    let pinRequired = false;
+    let currentPin = localStorage.getItem(PIN_STORAGE_KEY) || '';
 
     // 1. Set current local date (avoids UTC offset shifting to tomorrow)
     function getLocalToday() {
@@ -22,15 +33,119 @@ document.addEventListener('DOMContentLoaded', () => {
 
     fechaInput.value = getLocalToday();
 
-    // 2. Handle Type Selection
-    typeButtons.forEach(btn => {
-        btn.addEventListener('click', () => {
-            typeButtons.forEach(b => b.classList.remove('active'));
-            btn.classList.add('active');
-            typeInput.value = btn.dataset.value;
+    // 2. Handle Type Selection + Android App Shortcut preselection (?tipo=...)
+    function selectType(value) {
+        typeButtons.forEach(b => {
+            b.classList.toggle('active', b.dataset.value === value);
         });
+        typeInput.value = value || '';
+    }
+
+    typeButtons.forEach(btn => {
+        btn.addEventListener('click', () => selectType(btn.dataset.value));
     });
 
+    const shortcutTipo = new URLSearchParams(window.location.search).get('tipo');
+    if (shortcutTipo) {
+        const match = Array.from(typeButtons).find(b => b.dataset.value === shortcutTipo);
+        if (match) selectType(match.dataset.value);
+    }
+
+    // 3. Auth helpers (optional APP_PIN)
+    function getAuthHeaders(extra = {}) {
+        const headers = { ...extra };
+        if (currentPin) headers['X-App-Pin'] = currentPin;
+        return headers;
+    }
+
+    function showPinScreen(errorMsg = '') {
+        pinScreen.classList.remove('hidden');
+        if (errorMsg) {
+            pinError.textContent = errorMsg;
+            pinError.classList.remove('hidden');
+        } else {
+            pinError.classList.add('hidden');
+        }
+        pinInput.value = '';
+        setTimeout(() => pinInput.focus(), 50);
+    }
+
+    function hidePinScreen() {
+        pinScreen.classList.add('hidden');
+        pinError.classList.add('hidden');
+    }
+
+    async function verifyPin(pin) {
+        const response = await fetch('/api/auth/verify', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ pin })
+        });
+        return response.ok;
+    }
+
+    async function initAuth() {
+        try {
+            const res = await fetch('/api/auth/status');
+            const data = await res.json();
+            pinRequired = !!data.required;
+
+            if (!pinRequired) {
+                hidePinScreen();
+                lockBtn.classList.add('hidden');
+                fetchOptions();
+                return;
+            }
+
+            lockBtn.classList.remove('hidden');
+
+            if (currentPin && await verifyPin(currentPin)) {
+                hidePinScreen();
+                fetchOptions();
+            } else {
+                currentPin = '';
+                localStorage.removeItem(PIN_STORAGE_KEY);
+                showPinScreen();
+            }
+        } catch (err) {
+            console.error('Error checking auth status:', err);
+            fetchOptions();
+        }
+    }
+
+    pinForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const entered = pinInput.value.trim();
+        if (!entered) return;
+
+        pinSubmitBtn.disabled = true;
+        pinSubmitBtn.textContent = 'Verificando...';
+
+        try {
+            const ok = await verifyPin(entered);
+            if (ok) {
+                currentPin = entered;
+                localStorage.setItem(PIN_STORAGE_KEY, entered);
+                hidePinScreen();
+                fetchOptions();
+            } else {
+                showPinScreen('PIN incorrecto. Intenta de nuevo.');
+            }
+        } catch (err) {
+            showPinScreen(`Error de conexión: ${err.message}`);
+        } finally {
+            pinSubmitBtn.disabled = false;
+            pinSubmitBtn.textContent = 'Desbloquear';
+        }
+    });
+
+    lockBtn.addEventListener('click', () => {
+        currentPin = '';
+        localStorage.removeItem(PIN_STORAGE_KEY);
+        showPinScreen();
+    });
+
+    // 4. Populate & Fetch Options
     function populateSelect(selectEl, placeholder, items) {
         selectEl.innerHTML = '';
         const defaultOpt = document.createElement('option');
@@ -46,10 +161,19 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    // 3. Fetch Options
     async function fetchOptions() {
         try {
-            const response = await fetch('/api/options');
+            const response = await fetch('/api/options', {
+                headers: getAuthHeaders()
+            });
+
+            if (response.status === 401) {
+                currentPin = '';
+                localStorage.removeItem(PIN_STORAGE_KEY);
+                showPinScreen('Ingresa tu PIN para continuar.');
+                return;
+            }
+
             const data = await response.json();
 
             if (!response.ok) {
@@ -65,9 +189,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
-    fetchOptions();
-
-    // 4. Handle Form Submit
+    // 5. Handle Form Submit
     form.addEventListener('submit', async (e) => {
         e.preventDefault();
 
@@ -92,9 +214,16 @@ document.addEventListener('DOMContentLoaded', () => {
         try {
             const response = await fetch('/api/transactions', {
                 method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
+                headers: getAuthHeaders({ 'Content-Type': 'application/json' }),
                 body: JSON.stringify(formData)
             });
+
+            if (response.status === 401) {
+                currentPin = '';
+                localStorage.removeItem(PIN_STORAGE_KEY);
+                showPinScreen('Sesión bloqueada. Ingresa tu PIN.');
+                return;
+            }
 
             const result = await response.json();
 
@@ -102,8 +231,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 showFeedback(true, '¡Transacción registrada con éxito!');
                 form.reset();
                 fechaInput.value = getLocalToday();
-                typeButtons.forEach(b => b.classList.remove('active'));
-                typeInput.value = '';
+                selectType('');
             } else {
                 const errorDetail = result.error?.message || result.error || 'Error desconocido';
                 showFeedback(false, `Error: ${errorDetail}`);
@@ -125,4 +253,6 @@ document.addEventListener('DOMContentLoaded', () => {
     resetBtn.addEventListener('click', () => {
         feedback.classList.add('hidden');
     });
+
+    initAuth();
 });

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'finanzas-artus-v2';
+const CACHE_NAME = 'finanzas-artus-v3';
 const ASSETS = [
   '/',
   '/index.html',

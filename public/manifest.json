@@ -17,5 +17,35 @@
       "sizes": "512x512",
       "type": "image/png"
     }
+  ],
+  "shortcuts": [
+    {
+      "name": "Gasto Variable",
+      "short_name": "Variable",
+      "description": "Registrar un gasto variable",
+      "url": "/?tipo=Gastos%20Variables",
+      "icons": [{ "src": "icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "Gasto Fijo",
+      "short_name": "Fijo",
+      "description": "Registrar un gasto fijo",
+      "url": "/?tipo=Gastos%20Fijos",
+      "icons": [{ "src": "icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "Nuevo Ingreso",
+      "short_name": "Ingreso",
+      "description": "Registrar un ingreso",
+      "url": "/?tipo=Ingresos",
+      "icons": [{ "src": "icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "Nuevo Ahorro",
+      "short_name": "Ahorro",
+      "description": "Registrar un ahorro",
+      "url": "/?tipo=Ahorros",
+      "icons": [{ "src": "icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    }
   ]
 }
