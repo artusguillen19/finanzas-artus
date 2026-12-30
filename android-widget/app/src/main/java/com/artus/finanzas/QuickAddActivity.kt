@@ -52,8 +52,17 @@ class QuickAddActivity : AppCompatActivity() {
 
     private lateinit var glassCard: FrameLayout
     private lateinit var stageMenu: LinearLayout
+    private lateinit var stageSubmenu: LinearLayout
     private lateinit var stageForm: LinearLayout
     private lateinit var stageDone: LinearLayout
+
+    private lateinit var submenuTitle: TextView
+    private lateinit var subOptLeft: View
+    private lateinit var subOptLeftIcon: ImageView
+    private lateinit var subOptLeftLabel: TextView
+    private lateinit var subOptRight: View
+    private lateinit var subOptRightIcon: ImageView
+    private lateinit var subOptRightLabel: TextView
 
     private lateinit var chipTipoLabel: TextView
     private lateinit var todayBadge: TextView
@@ -93,8 +102,17 @@ class QuickAddActivity : AppCompatActivity() {
 
         glassCard = findViewById(R.id.glass_card)
         stageMenu = findViewById(R.id.stage_menu)
+        stageSubmenu = findViewById(R.id.stage_submenu)
         stageForm = findViewById(R.id.stage_form)
         stageDone = findViewById(R.id.stage_done)
+
+        submenuTitle = findViewById(R.id.submenu_title)
+        subOptLeft = findViewById(R.id.sub_opt_left)
+        subOptLeftIcon = findViewById(R.id.sub_opt_left_icon)
+        subOptLeftLabel = findViewById(R.id.sub_opt_left_label)
+        subOptRight = findViewById(R.id.sub_opt_right)
+        subOptRightIcon = findViewById(R.id.sub_opt_right_icon)
+        subOptRightLabel = findViewById(R.id.sub_opt_right_label)
 
         chipTipoLabel = findViewById(R.id.chip_tipo_label)
         nombreInput = findViewById(R.id.input_nombre)
@@ -110,16 +128,14 @@ class QuickAddActivity : AppCompatActivity() {
         doneCircle = findViewById(R.id.done_circle)
         doneSubtitle = findViewById(R.id.done_subtitle)
 
-        val optVar = findViewById<View>(R.id.opt_variable)
-        val optFijo = findViewById<View>(R.id.opt_fijo)
-        val optIngreso = findViewById<View>(R.id.opt_ingreso)
-        val optAhorro = findViewById<View>(R.id.opt_ahorro)
-        optionViews = listOf(optVar, optFijo, optIngreso, optAhorro)
+        val optGroupIngresos = findViewById<View>(R.id.opt_group_ingresos)
+        val optGroupGastos = findViewById<View>(R.id.opt_group_gastos)
+        optionViews = listOf(optGroupIngresos, optGroupGastos)
 
-        optVar.setOnClickListener { openFormFor("Gastos Variables") }
-        optFijo.setOnClickListener { openFormFor("Gastos Fijos") }
-        optIngreso.setOnClickListener { openFormFor("Ingresos") }
-        optAhorro.setOnClickListener { openFormFor("Ahorros") }
+        optGroupIngresos.setOnClickListener { openSubmenu("Ingresos") }
+        optGroupGastos.setOnClickListener { openSubmenu("Gastos") }
+
+        findViewById<View>(R.id.btn_back_root).setOnClickListener { morphToMenu() }
 
         findViewById<ImageView>(R.id.btn_open_settings).setOnClickListener {
             startActivity(Intent(this, MainActivity::class.java))
@@ -128,7 +144,7 @@ class QuickAddActivity : AppCompatActivity() {
 
         findViewById<View>(R.id.btn_back_menu).setOnClickListener {
             hideKeyboard()
-            morphToMenu()
+            morphToSubmenu()
         }
 
         // Default date = today (local) + tappable DatePickerDialog
@@ -193,16 +209,55 @@ class QuickAddActivity : AppCompatActivity() {
         }
     }
 
+    private fun openSubmenu(group: String) {
+        submenuTitle.text = group
+        if (group == "Ingresos") {
+            subOptLeftIcon.setImageResource(R.drawable.ic_ingreso)
+            subOptLeftLabel.text = "Ingreso"
+            subOptLeft.setOnClickListener { openFormFor("Ingresos") }
+
+            subOptRightIcon.setImageResource(R.drawable.ic_ahorro)
+            subOptRightLabel.text = "Ahorro"
+            subOptRight.setOnClickListener { openFormFor("Ahorros") }
+        } else {
+            subOptLeftIcon.setImageResource(R.drawable.ic_variable)
+            subOptLeftLabel.text = "Variable"
+            subOptLeft.setOnClickListener { openFormFor("Gastos Variables") }
+
+            subOptRightIcon.setImageResource(R.drawable.ic_fijo)
+            subOptRightLabel.text = "Fijo"
+            subOptRight.setOnClickListener { openFormFor("Gastos Fijos") }
+        }
+
+        stageMenu.animate()
+            .alpha(0f)
+            .translationY(-14f)
+            .setDuration(130)
+            .withEndAction {
+                stageMenu.visibility = View.GONE
+                stageSubmenu.visibility = View.VISIBLE
+                stageSubmenu.alpha = 0f
+                stageSubmenu.translationY = 16f
+                stageSubmenu.animate()
+                    .alpha(1f)
+                    .translationY(0f)
+                    .setDuration(190)
+                    .setInterpolator(DecelerateInterpolator())
+                    .start()
+            }
+            .start()
+    }
+
     private fun openFormFor(tipo: String) {
         selectedTipo = tipo
         chipTipoLabel.text = tipoLabels[tipo] ?: tipo
 
-        stageMenu.animate()
+        stageSubmenu.animate()
             .alpha(0f)
             .translationY(-16f)
             .setDuration(140)
             .withEndAction {
-                stageMenu.visibility = View.GONE
+                stageSubmenu.visibility = View.GONE
                 stageForm.visibility = View.VISIBLE
                 stageForm.alpha = 0f
                 stageForm.translationY = 18f
@@ -220,13 +275,33 @@ class QuickAddActivity : AppCompatActivity() {
             .start()
     }
 
-    private fun morphToMenu() {
+    private fun morphToSubmenu() {
         stageForm.animate()
             .alpha(0f)
             .translationY(16f)
             .setDuration(130)
             .withEndAction {
                 stageForm.visibility = View.GONE
+                stageSubmenu.visibility = View.VISIBLE
+                stageSubmenu.alpha = 0f
+                stageSubmenu.translationY = -12f
+                stageSubmenu.animate()
+                    .alpha(1f)
+                    .translationY(0f)
+                    .setDuration(180)
+                    .setInterpolator(DecelerateInterpolator())
+                    .start()
+            }
+            .start()
+    }
+
+    private fun morphToMenu() {
+        stageSubmenu.animate()
+            .alpha(0f)
+            .translationY(16f)
+            .setDuration(130)
+            .withEndAction {
+                stageSubmenu.visibility = View.GONE
                 stageMenu.visibility = View.VISIBLE
                 stageMenu.alpha = 0f
                 stageMenu.translationY = -12f

@@ -19,7 +19,7 @@
         android:focusable="true"
         android:padding="18dp">
 
-        <!-- STAGE 1: Compact 2x2 Liquid Glass Action Menu -->
+        <!-- STAGE 1: Ultra-clean 2-Option Liquid Glass Menu (Ingresos / Gastos) -->
         <LinearLayout
             android:id="@+id/stage_menu"
             android:layout_width="match_parent"
@@ -62,14 +62,13 @@
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginBottom="10dp"
                 android:orientation="horizontal">
 
                 <LinearLayout
-                    android:id="@+id/opt_variable"
+                    android:id="@+id/opt_group_ingresos"
                     android:layout_width="0dp"
-                    android:layout_height="74dp"
-                    android:layout_marginEnd="5dp"
+                    android:layout_height="88dp"
+                    android:layout_marginEnd="6dp"
                     android:layout_weight="1"
                     android:background="@drawable/bg_glass_option"
                     android:clickable="true"
@@ -78,43 +77,88 @@
                     android:orientation="vertical">
 
                     <ImageView
-                        android:layout_width="22dp"
-                        android:layout_height="22dp"
+                        android:layout_width="26dp"
+                        android:layout_height="26dp"
+                        android:src="@drawable/ic_ingreso" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="7dp"
+                        android:text="Ingresos"
+                        android:textColor="#F5FFFFFF"
+                        android:textSize="14sp"
+                        android:textStyle="bold" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/opt_group_gastos"
+                    android:layout_width="0dp"
+                    android:layout_height="88dp"
+                    android:layout_marginStart="6dp"
+                    android:layout_weight="1"
+                    android:background="@drawable/bg_glass_option"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:gravity="center"
+                    android:orientation="vertical">
+
+                    <ImageView
+                        android:layout_width="26dp"
+                        android:layout_height="26dp"
                         android:src="@drawable/ic_variable" />
 
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="5dp"
-                        android:text="Variable"
-                        android:textColor="#F0FFFFFF"
-                        android:textSize="13sp"
+                        android:layout_marginTop="7dp"
+                        android:text="Gastos"
+                        android:textColor="#F5FFFFFF"
+                        android:textSize="14sp"
                         android:textStyle="bold" />
                 </LinearLayout>
+            </LinearLayout>
+        </LinearLayout>
+
+        <!-- STAGE 1B: Compact Submenu (Ingreso/Ahorro OR Variable/Fijo) -->
+        <LinearLayout
+            android:id="@+id/stage_submenu"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:visibility="gone">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="14dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
 
                 <LinearLayout
-                    android:id="@+id/opt_fijo"
-                    android:layout_width="0dp"
-                    android:layout_height="74dp"
-                    android:layout_marginStart="5dp"
-                    android:layout_weight="1"
-                    android:background="@drawable/bg_glass_option"
+                    android:id="@+id/btn_back_root"
+                    android:layout_width="wrap_content"
+                    android:layout_height="34dp"
+                    android:background="@drawable/bg_glass_chip"
                     android:clickable="true"
                     android:focusable="true"
-                    android:gravity="center"
-                    android:orientation="vertical">
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:paddingStart="8dp"
+                    android:paddingEnd="12dp">
 
                     <ImageView
-                        android:layout_width="22dp"
-                        android:layout_height="22dp"
-                        android:src="@drawable/ic_fijo" />
+                        android:layout_width="16dp"
+                        android:layout_height="16dp"
+                        android:src="@drawable/ic_back" />
 
                     <TextView
+                        android:id="@+id/submenu_title"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="5dp"
-                        android:text="Fijo"
-                        android:textColor="#F0FFFFFF"
+                        android:layout_marginStart="4dp"
+                        android:text="Gastos"
+                        android:textColor="#F5FFFFFF"
                         android:textSize="13sp"
                         android:textStyle="bold" />
                 </LinearLayout>
@@ -126,10 +170,10 @@
                 android:orientation="horizontal">
 
                 <LinearLayout
-                    android:id="@+id/opt_ingreso"
+                    android:id="@+id/sub_opt_left"
                     android:layout_width="0dp"
-                    android:layout_height="74dp"
-                    android:layout_marginEnd="5dp"
+                    android:layout_height="84dp"
+                    android:layout_marginEnd="6dp"
                     android:layout_weight="1"
                     android:background="@drawable/bg_glass_option"
                     android:clickable="true"
@@ -138,25 +182,27 @@
                     android:orientation="vertical">
 
                     <ImageView
-                        android:layout_width="22dp"
-                        android:layout_height="22dp"
-                        android:src="@drawable/ic_ingreso" />
+                        android:id="@+id/sub_opt_left_icon"
+                        android:layout_width="24dp"
+                        android:layout_height="24dp"
+                        android:src="@drawable/ic_variable" />
 
                     <TextView
+                        android:id="@+id/sub_opt_left_label"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="5dp"
-                        android:text="Ingreso"
-                        android:textColor="#F0FFFFFF"
-                        android:textSize="13sp"
+                        android:layout_marginTop="6dp"
+                        android:text="Variable"
+                        android:textColor="#F5FFFFFF"
+                        android:textSize="14sp"
                         android:textStyle="bold" />
                 </LinearLayout>
 
                 <LinearLayout
-                    android:id="@+id/opt_ahorro"
+                    android:id="@+id/sub_opt_right"
                     android:layout_width="0dp"
-                    android:layout_height="74dp"
-                    android:layout_marginStart="5dp"
+                    android:layout_height="84dp"
+                    android:layout_marginStart="6dp"
                     android:layout_weight="1"
                     android:background="@drawable/bg_glass_option"
                     android:clickable="true"
@@ -165,17 +211,19 @@
                     android:orientation="vertical">
 
                     <ImageView
-                        android:layout_width="22dp"
-                        android:layout_height="22dp"
-                        android:src="@drawable/ic_ahorro" />
+                        android:id="@+id/sub_opt_right_icon"
+                        android:layout_width="24dp"
+                        android:layout_height="24dp"
+                        android:src="@drawable/ic_fijo" />
 
                     <TextView
+                        android:id="@+id/sub_opt_right_label"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="5dp"
-                        android:text="Ahorro"
-                        android:textColor="#F0FFFFFF"
-                        android:textSize="13sp"
+                        android:layout_marginTop="6dp"
+                        android:text="Fijo"
+                        android:textColor="#F5FFFFFF"
+                        android:textSize="14sp"
                         android:textStyle="bold" />
                 </LinearLayout>
             </LinearLayout>
